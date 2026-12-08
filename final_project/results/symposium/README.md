@@ -2,7 +2,7 @@
 
 Yu-Hsin Chen, Ziyi Huang, and Wenxin Zhang · COBB 2035 · Fall 2026
 
-[Print poster, 36 × 42 inches](COBB2035_Symposium_Poster_36x42.pdf) · [Editable PowerPoint](COBB2035_Symposium_Poster_editable.pptx) · [Preview](COBB2035_Symposium_Poster_preview.png) · [Supplementary analysis](COBB2035_Conference_Supplement.pdf)
+[Supplementary analysis](COBB2035_Conference_Supplement.pdf)
 
 ## Analyses included with the poster
 
@@ -24,4 +24,4 @@ python final_project/results/symposium/analysis/analyze_fold_sensitivity.py
 python final_project/results/symposium/assets/analysis/refit_descriptors.py --project final_project
 ```
 
-The [poster layout script](build_poster.py) rebuilds the PDF and editable slide from the included assets. It uses Python with ReportLab, pypdf, python-pptx, Pillow and lxml, and the macOS Avenir Next and Helvetica Neue fonts used for the print original. Run `python final_project/results/symposium/build_poster.py` to export into this directory. The [official CMU logo](https://brand.cmu.edu/visual-identity/carnegie-mellon-trademarks/university-logo) appears in the header.
+The [earlier poster layout script](build_poster.py) rebuilds the draft from the included assets. It uses Python with ReportLab, pypdf, python-pptx, Pillow and lxml, and the macOS Avenir Next and Helvetica Neue fonts used for the print original. Run `python final_project/results/symposium/build_poster.py` to export into this directory. The [official CMU logo](https://brand.cmu.edu/visual-identity/carnegie-mellon-trademarks/university-logo) appears in the header.

@@ -29,7 +29,7 @@ The best model in this setting was GBT with ESM-2 and conventional structure (ρ
 | [src/plot.py](src/plot.py) · [src/publish.py](src/publish.py) | Render the scientific figures, report PDF, and poster |
 | [results/tables/metrics.csv](results/tables/metrics.csv) · [results/tables/mean_paired_effects.csv](results/tables/mean_paired_effects.csv) | Per-fit results for 3,360 main fits and 160 sequence-only control fits, plus effect-size summaries |
 | [results/tables/splits.json](results/tables/splits.json) · [results/tables/predictions.csv.gz](results/tables/predictions.csv.gz) · [results/tables/audit.json](results/tables/audit.json) | 40 split manifests, 1,331,616 test predictions, and leakage/score checks |
-| Symposium poster and additional analyses | [36 × 42 in poster (PDF)](results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Editable slide, scientific figures and run results](results/symposium/) |
+| Additional analyses | [Scientific figures and run results](results/symposium/) |
 | [results/figures/](results/figures/) · [Report PDF](results/final_report.pdf) · [Poster PDF](results/poster_48x36in.pdf) | Five individual figures and the formatted project materials |
 | [WALKTHROUGH_ZH.md](WALKTHROUGH_ZH.md) | Chinese walkthrough and English presentation notes |
 
