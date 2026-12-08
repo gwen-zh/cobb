@@ -1,0 +1,62 @@
+{
+  "structure": "ProteinGym wild-type ESTA_BACSU.pdb (AlphaFold2 model)",
+  "chain": "A",
+  "ribbon_residue_range": [
+    32,
+    205
+  ],
+  "ribbon": {
+    "dimensions": [
+      2107,
+      1910
+    ],
+    "ca_markers": {
+      "135": {
+        "x_from_left": 0.7073294188549393,
+        "y_from_top": 0.39145784432861336,
+        "marker_pixels": 37906
+      },
+      "158": {
+        "x_from_left": 0.6514863343285611,
+        "y_from_top": 0.2269537149859252,
+        "marker_pixels": 28879
+      }
+    }
+  },
+  "local_views": {
+    "158": {
+      "atoms": [
+        "158 OG",
+        "172 O"
+      ],
+      "distance_angstrom": 2.6875998973846436,
+      "dimensions": [
+        1386,
+        1557
+      ]
+    },
+    "135": {
+      "atoms": [
+        "135 O",
+        "172 OG"
+      ],
+      "distance_angstrom": 2.7688634395599365,
+      "dimensions": [
+        1171,
+        1123
+      ]
+    }
+  },
+  "color_key": {
+    "ser158": "#14847b",
+    "gly135": "#c97538",
+    "ser172": "#949da7",
+    "atom_o": "#d54a48",
+    "atom_n": "#3f65a4",
+    "helix": "#6490b9",
+    "sheet": "#81a9c4",
+    "coil": "#a8c3cd",
+    "distance_line": "#303b4b"
+  },
+  "distances": "between specified atom coordinates in the wild-type model; illustrative only"
+}
