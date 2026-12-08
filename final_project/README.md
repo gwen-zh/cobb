@@ -29,7 +29,8 @@ The best model in this setting was GBT with ESM-2 and conventional structure (ρ
 | [src/plot.py](src/plot.py) · [src/publish.py](src/publish.py) | Render the scientific figures, report PDF, and poster |
 | [results/tables/metrics.csv](results/tables/metrics.csv) · [results/tables/mean_paired_effects.csv](results/tables/mean_paired_effects.csv) | Per-fit results for 3,360 main fits and 160 sequence-only control fits, plus effect-size summaries |
 | [results/tables/splits.json](results/tables/splits.json) · [results/tables/predictions.csv.gz](results/tables/predictions.csv.gz) · [results/tables/audit.json](results/tables/audit.json) | 40 split manifests, 1,331,616 test predictions, and leakage/score checks |
-| [results/figures/](results/figures/) · [Report PDF](results/final_report.pdf) · [Poster PDF](results/poster_48x36in.pdf) | Five individual figures and the formatted project materials |
+| [Final symposium poster (36 × 42 in)](results/symposium/COBB2035_Symposium_Poster_36x42.pdf) | Print-ready presentation poster |
+| [results/figures/](results/figures/) · [Report PDF](results/final_report.pdf) · [Original poster (48 × 36 in)](results/poster_48x36in.pdf) | Five individual figures and the formatted project materials |
 | [WALKTHROUGH_ZH.md](WALKTHROUGH_ZH.md) | Chinese walkthrough and English presentation notes |
 
 ## Rebuild the figures and PDFs
@@ -45,7 +46,7 @@ python src/plot.py
 python src/publish.py
 ```
 
-These commands use the stored benchmark results and run on CPU. Edit [REPORT.md](REPORT.md) to update the report text. The poster layout is in [src/publish.py](src/publish.py).
+These commands use the stored benchmark results and run on CPU. Edit [REPORT.md](REPORT.md) to update the report text. The original 48 × 36 in poster layout is in [src/publish.py](src/publish.py).
 
 ## Re-run the full benchmark
 

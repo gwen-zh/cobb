@@ -2,9 +2,9 @@
 
 ## Final project · Structure and mutational-effect prediction
 
-[![Research poster on ranking mutations at unseen residue positions](final_project/results/symposium/COBB2035_Symposium_Poster_preview.png)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf)
+[![Final symposium poster on ranking mutations at unseen residue positions](final_project/results/symposium/COBB2035_Final_Poster_preview.png)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf)
 
-[Supplementary results and data](final_project/results/symposium/SUPPLEMENT.md)
+[Final poster PDF (36 × 42 in)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Supplementary results and data](final_project/results/symposium/SUPPLEMENT.md)
 
 We tested when protein structure improves predictions of single amino-acid substitutions beyond a sequence-only language model. The benchmark uses 6,000 measured variants from four ProteinGym assays. It compares frozen ESM-2 and SaProt embeddings and conventional structural features with ridge regression, gradient-boosted trees, and a regularized MLP. Training budgets range from 50 to 500 labels. Evaluation includes random splits and splits that hold out entire residue positions.
 
@@ -17,6 +17,6 @@ With 500 labels and held-out positions, adding conventional structural features 
 | Processed assay and structure inputs | [final_project/data/processed/](final_project/data/processed/) |
 | Scores, split definitions, and test predictions | [final_project/results/tables/](final_project/results/tables/) |
 | Five figures in PNG and PDF | [final_project/results/figures/](final_project/results/figures/) |
-| Written report and 48 × 36 in poster | [Report PDF](final_project/results/final_report.pdf) · [Poster PDF](final_project/results/poster_48x36in.pdf) |
+| Written report and original poster | [Report PDF](final_project/results/final_report.pdf) · [Original poster (48 × 36 in)](final_project/results/poster_48x36in.pdf) |
 
 Yu-Hsin Chen, Ziyi Huang, and Wenxin Zhang · Fall 2026
