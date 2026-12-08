@@ -53,12 +53,14 @@ def contact_map(folder):
 def occupancy(folder,tables):
     df=pd.read_csv(folder/"variants.csv").set_index("variant_id")
     manifest=json.loads((tables/"splits.json").read_text())
-    fig,axs=plt.subplots(1,2,figsize=(12,3.55),sharex=True)
-    fig.subplots_adjust(left=.073,right=.93,top=.785,bottom=.258,wspace=.35)
+    fig,axs=plt.subplots(1,2,figsize=(12,3.55),sharex=True,sharey=True)
+    fig.subplots_adjust(left=.205,right=.929,top=.779,bottom=.268,wspace=.23)
     counts={}
+    variant_counts=[]
     for ax,split,title in zip(axs,["random","position"],["Random variants","Held-out positions"]):
         record=next(r for r in manifest if r["assay"]==ASSAY and r["seed"]==17 and r["split"]==split)
         train=df.loc[record["train_order"][:500]];test=df.loc[record["test"]]
+        variant_counts.append((len(train),len(test),len(train.index.intersection(test.index))))
         tr=set(train.position);te=set(test.position);shared=tr&te
         counts[split]={"train_variants":len(train),"test_variants":len(test),"train_sites":len(tr),"test_sites":len(te),"shared_sites":len(shared)}
         for n,(series,clr) in enumerate([(tr,BLUE),(te,ASD),(shared,RED)]):
@@ -66,16 +68,26 @@ def occupancy(folder,tables):
             verts=[[(i-.5,n-.365),(i+.5,n-.365),(i+.5,n+.365),(i-.5,n+.365)] for i in sorted(series)]
             if verts: ax.add_collection(PolyCollection(verts,facecolors=clr,edgecolors="none",antialiased=False,zorder=2))
             ax.text(1.029,n,str(len(series)),ha="left",va="center",transform=ax.get_yaxis_transform(),
-                    color=RED if n==2 else INK,fontweight="bold",fontsize=14)
+                    color=RED if n==2 else INK,fontweight="bold",fontsize=22)
         ax.set_xlim(31.5,205.5);ax.set_ylim(2.52,-.58)
-        ax.set_yticks([0,1,2],["Train","Test","Shared"])
+        ax.set_yticks([])
         ax.set_xticks([32,75,125,175,205])
-        ax.set_title(title,fontsize=16.5,fontweight="semibold",pad=14)
-        ax.tick_params(axis="y",width=0,length=0,pad=6,labelsize=13)
-        ax.tick_params(axis="x",length=3,width=.8,labelsize=12,pad=5)
+        ax.set_title(title,fontsize=24,fontweight="semibold",pad=10)
+        ax.tick_params(axis="x",length=3.5,width=.8,labelsize=20,pad=4,labelcolor=INK)
         ax.spines[["left","top","right"]].set_visible(False)
-        ax.text(1.023,1.045,"Sites",fontsize=11.5,color=MUTED,ha="left",transform=ax.transAxes)
-    fig.text(.515,.06,"EstA residue position",ha="center",fontsize=14.5)
+        ax.text(1.023,1.045,"Sites",fontsize=18,color=INK,ha="left",transform=ax.transAxes)
+    random_counts,position_counts=variant_counts
+    if random_counts != position_counts:
+        raise ValueError("The shared variant-count column requires matched counts")
+    row_axes=axs[0].get_yaxis_transform()
+    for row,(label,n_variants) in enumerate(zip(("Train","Test","Shared"),random_counts)):
+        axs[0].text(-.34,row,label,ha="right",va="center",transform=row_axes,
+                    fontsize=20,color=INK)
+        axs[0].text(-.12,row,str(n_variants),ha="right",va="center",transform=row_axes,
+                    fontsize=22,fontweight="bold",color=RED if row==2 else INK)
+    axs[0].text(-.12,1.025,"Variants\nper split",ha="right",va="bottom",
+                transform=axs[0].transAxes,fontsize=18,color=INK,linespacing=1.0)
+    fig.text(.567,.056,"EstA residue position",ha="center",fontsize=21.5)
     save(fig,"esta_split_occupancy")
     return counts
 

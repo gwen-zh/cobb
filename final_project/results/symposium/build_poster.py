@@ -101,19 +101,27 @@ class Poster:
         sp=self.slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT,ppt_units(x1),ppt_units(y1),ppt_units(x2),ppt_units(y2))
         sp.line.width=Pt(lw*S);sp.line.color.rgb=col(color)
         if dash:sp.line.dash_style=MSO_LINE_DASH_STYLE.DASH
-    def text(self,s,x,y,w,z=13,*,font='body',color=INK,align='left',leading=None,pre=False,link=None):
+    def text(self,s,x,y,w,z=13,*,font='body',color=INK,align='left',leading=None,pre=False,link=None,citation=None):
         # y is the top of the cap height, with manual wrapping shared by the two outputs.
         lines=s.split('\n') if pre else wrap(s,w,z,font)
         advance=leading if leading else z*1.24
-        for line in lines:
-            width=sw(line,font,z)
+        cite_size = .64*z
+        cite_gap = .07*z
+        cite_width = cite_gap + sw(citation,font,cite_size) if citation else 0
+        widths = [sw(line,font,z) for line in lines]
+        widths[-1] += cite_width
+        for line,width in zip(lines,widths):
             if width>w+.8: raise ValueError(f'Type exceeds width: {line!r} = {width:.1f}, box {w:.1f}')
         c=self.cv;c.setFont(font,z*S);c.setFillColor(HexColor(color))
-        for ii,line in enumerate(lines):
+        for ii,(line,width) in enumerate(zip(lines,widths)):
             yy=y+ii*advance
-            start=x if align=='left' else (x+(w-sw(line,font,z))/2 if align=='center' else x+w-sw(line,font,z))
+            start=x if align=='left' else (x+(w-width)/2 if align=='center' else x+w-width)
             c.drawString(start*S,(H-yy-.739*z)*S,line)
-            self.text_boxes.append((line,start,yy,start+sw(line,font,z),yy+z))
+            if citation and ii==len(lines)-1:
+                c.setFont(font,cite_size*S)
+                cite_x = start + sw(line,font,z) + cite_gap
+                c.drawString(cite_x*S,(H-yy-.399*z)*S,citation)
+            self.text_boxes.append((line,start,yy,start+width,yy+z))
         # Per-paragraph custom breaks prevent reflow across platforms.
         sp=self.slide.shapes.add_textbox(ppt_units(x),ppt_units(y-z*.235),ppt_units(w+0.6),ppt_units(len(lines)*advance+z*.48))
         sp.name=s.replace('\n',' ')[:140]
@@ -127,6 +135,12 @@ class Poster:
             run=p.add_run();run.text=line;f=run.font;f.size=Pt(z*S)
             f.name='Arial'
             f.bold=font in ('head','strong');f.color.rgb=col(color)
+            if citation and n==len(lines)-1:
+                mark=p.add_run();mark.text='\u2009'+citation
+                mark.font.name='Arial'
+                mark.font.size=Pt(cite_size*S)
+                mark.font.color.rgb=col(color)
+                mark._r.get_or_add_rPr().set('baseline','53125')
         if link:sp.click_action.hyperlink.address=link
         if link:self.links.append((link,x,y,w,(len(lines)-1)*advance+z))
         return y+(len(lines)-1)*advance+z
@@ -169,11 +183,11 @@ class Poster:
                 if overlap_x>1 and overlap_y>0.5:
                     raise ValueError(f'Vector {name} intersects text {line!r}: {overlap_x:.2f} x {overlap_y:.2f}')
         self.cv.showPage();self.cv.save()
-        page=PdfReader(BUILD/'poster-type.pdf').pages[0]
+        writer=PdfWriter()
+        page=writer.add_page(PdfReader(BUILD/'poster-type.pdf').pages[0])
         for path,scale,x,y in self.overlay:
             pg=PdfReader(path).pages[0]
             page.merge_transformed_page(pg,Transformation().scale(scale,scale).translate(x,y),over=True)
-        writer=PdfWriter();writer.add_page(page)
         from pypdf.annotations import Link
         for url,x,y,w,h in self.links:
             writer.add_annotation(page_number=0, annotation=Link(
@@ -269,28 +283,61 @@ for yy,text in [(667,'Add local geometry (DSSP and contacts)'),(705,'Add frozen 
     p.text(text,267,yy-5,299,12.7,font='medium')
 
 p.section('METHODS',L,755,C,612,182)
-p.heading('Four proteins, four experimental readouts',45,782,526)
+p.heading('Dataset',45,780,526)
+p.text('We sampled 1,500 single mutants per assay (6,000 total) from ProteinGym v1.3.',
+       45,802,527,13.6,pre=True,citation='1')
 for i,(name,readout) in enumerate([('PHOT','Fluorescence'),('EstA','Thermostability'),('TrpC','Growth fitness'),('HMBS','Enzyme activity')]):
-    xx=46+i*132
-    p.image(chem/('target_'+name+'.png'),xx+9,811,111,86,'Predicted wild-type '+name+', assayed span')
-    p.text(name,xx,905,129,13.4,font='strong',align='center')
-    p.text(readout,xx,926,129,11.1,align='center',color=MUTED)
-p.text('1,500 single substitutions per assay (6,000 total). Ribbons show the assayed sequence spans of the ProteinGym reference structures, scaled independently. [1]',46,950,524,11.6,leading=14.5)
-p.line(46,987,569,987)
-p.heading('Represent each substitution at its sequence position',45,1002,529)
-p.vector(methods/'esta_contact_map',47,1028,182,158,'EstA Cα contact map, reconstructed from chain A')
-p.text('EstA Cα contact map',47,1195,182,10.3,font='medium',align='center',color=MUTED)
-p.text('ESM-2 and SaProt',246,1032,318,12.8,font='strong')
-p.text('Subtract the wild-type site embedding from the mutant embedding. SaProt retains wild-type 3Di tokens. [2–4]',246,1053,321,11.8,leading=14.0)
-p.vector(math/'site_embedding',244,1094,161,29,'Frozen mutant-minus-wild-type site embedding')
-p.text('Wild-type geometry',246,1130,321,12.8,font='strong')
-p.text('Relative solvent accessibility (RSA), secondary structure and the count of Cα neighbors within 8 Å. [5]',246,1151,318,11.6,leading=13.8)
-p.vector(math/'ca_contacts',244,1185,238,32,'Cα contacts below 8 angstroms, excluding neighbors within two sequence positions')
-p.line(46,1225,569,1225)
-p.heading('Hold out entire residue positions',45,1237,526)
-p.vector(methods/'esta_split_occupancy',45,1261,318,84,'Train and test occupancy by EstA position, seed 17')
-p.text('Five splits per assay. Train on 50, 100, 250 or 500 labels. Ridge, boosted trees and an MLP use the same splits. Fit PCA (24 components) and tune within the training set.',373,1267,194,11.3,leading=14.2)
-p.text('Shared EstA sites in split 1: 133 (random), 0 (held out).',48,1350,311,9.6,color=MUTED)
+    xx=45+i*132
+    p.image(chem/('target_'+name+'.png'),xx+2,820,126,97,'Predicted wild-type '+name+', assayed span')
+    p.text(name,xx,919,130,14.7,font='strong',align='center')
+    p.text(readout,xx,940,130,12.7,align='center',color=MUTED)
+p.line(45,961,571,961)
+
+p.heading('Input features',45,972,526)
+map_x, map_width, map_size = 43, 194, 174
+# Center over the plotted square, excluding the asymmetric axis-label margins.
+axis_center = map_x + (map_width - map_size) / 2 + map_size * (.20 + .936) / 2
+p.text('EstA Cα contact map',axis_center-map_size/2,995,map_size,12.5,font='strong',align='center')
+p.vector(methods/'esta_contact_map',map_x,1008,map_width,map_size,'EstA Cα contact map, reconstructed from chain A')
+p.text('Baseline D + E',243,976,325,14.4,font='strong',color=BLUE)
+p.text('D',243,995,16,13.7,font='strong')
+p.text('Amino-acid substitution descriptors',261,995,308,13.7,font='strong')
+p.text('Wild-type and mutant identities, BLOSUM62,\nand changes in hydropathy, mass and charge.',
+       261,1011,308,13.1,leading=14.8,pre=True)
+p.text('E',243,1042,16,13.7,font='strong')
+p.text('ESM-2 sequence embedding',261,1042,308,13.7,font='strong',citation='2')
+p.text('Add S or P to the baseline',243,1062,325,14.4,font='strong',color=BLUE)
+p.text('S',243,1081,16,13.7,font='strong')
+p.text('Wild-type structural descriptors',261,1081,308,13.7,font='strong')
+p.text('Relative solvent accessibility, secondary structure,\nand Cα neighbor count (<8 Å, |i − j| > 2).',
+       261,1097,308,13.1,leading=14.8,pre=True,citation='5')
+p.text('P',243,1130,16,13.7,font='strong')
+p.text('SaProt structure-aware embedding',261,1130,308,13.7,font='strong')
+p.text('Sequence and wild-type Foldseek 3Di.',
+       261,1146,308,13.1,pre=True,citation='3,4')
+p.vector(math/'site_embedding',243,1160.5,124,20.5,
+         'E and P use the mutant site embedding minus its wild-type counterpart')
+p.text('E and P at site i, 24 PCs each',372,1165,196,12.7,pre=True)
+p.line(45,1184,571,1184)
+
+p.heading('Models',45,1193,526)
+p.text('Ridge regression, gradient-boosted trees, and MLP',
+       45,1211,526,14.2,font='strong',pre=True)
+p.text('Predict DMS scores separately for each assay.',45,1228,526,13.1)
+p.heading('Data splits',45,1247,526)
+p.vector(methods/'esta_split_occupancy',44,1262.9,355,103.5,'EstA train/test site overlap, seed 17 and 500 training labels')
+split_points = (
+    'Random split by variant',
+    'Hold out ~25% of sites',
+    'Matched test-set sizes',
+    '50, 100, 250 or 500\ntraining variants',
+    'Five seeds per assay',
+    'Train-only PCA and tuning',
+)
+bullet_y = 1264
+for point in split_points:
+    p.text('•',405,bullet_y+1.3,8,10.8,pre=True)
+    bullet_y = p.text(point,415,bullet_y,157,12.7,leading=13.6,pre=True) + 1.5
 
 p.section('RESULTS',R,184,C,820,198)
 p.heading('A   Geometry improves ranking at unseen sites',630,211,526)
