@@ -1,0 +1,24 @@
+{
+  "contact_map": {
+    "residues": 212,
+    "unique_pairs": 638,
+    "Ser158_neighbors": 12,
+    "Gly135_neighbors": 14
+  },
+  "split_occupancy": {
+    "random": {
+      "train_variants": 500,
+      "test_variants": 377,
+      "train_sites": 155,
+      "test_sites": 142,
+      "shared_sites": 133
+    },
+    "position": {
+      "train_variants": 500,
+      "test_variants": 377,
+      "train_sites": 122,
+      "test_sites": 42,
+      "shared_sites": 0
+    }
+  }
+}

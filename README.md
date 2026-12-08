@@ -13,6 +13,7 @@ With 500 labels and held-out positions, adding conventional structural features 
 | Processed assay and structure inputs | [final_project/data/processed/](final_project/data/processed/) |
 | Scores, split definitions, and test predictions | [final_project/results/tables/](final_project/results/tables/) |
 | Five figures in PNG and PDF | [final_project/results/figures/](final_project/results/figures/) |
+| Symposium poster and additional analyses | [36 × 42 in poster (PDF)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Editable slide, scientific figures and run results](final_project/results/symposium/) |
 | Written report and 48 × 36 in poster | [Report PDF](final_project/results/final_report.pdf) · [Poster PDF](final_project/results/poster_48x36in.pdf) |
 
 Yu-Hsin Chen, Ziyi Huang, and Wenxin Zhang · Fall 2026

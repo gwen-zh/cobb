@@ -1,0 +1,78 @@
+{
+  "rsa": {
+    "0.20": {
+      "GBT": {
+        "buried": 0.010302,
+        "exposed": 0.035747
+      },
+      "MLP": {
+        "buried": 0.056936,
+        "exposed": 0.070038
+      },
+      "Ridge": {
+        "buried": 0.044367,
+        "exposed": 0.066012
+      }
+    },
+    "0.25": {
+      "GBT": {
+        "buried": 0.023721,
+        "exposed": 0.030537
+      },
+      "MLP": {
+        "buried": 0.067628,
+        "exposed": 0.055408
+      },
+      "Ridge": {
+        "buried": 0.063846,
+        "exposed": 0.049692
+      }
+    },
+    "0.30": {
+      "GBT": {
+        "buried": 0.050794,
+        "exposed": 0.014222
+      },
+      "MLP": {
+        "buried": 0.084394,
+        "exposed": 0.028014
+      },
+      "Ridge": {
+        "buried": 0.085157,
+        "exposed": 0.021751
+      }
+    }
+  },
+  "assay": {
+    "ESTA_BACSU_Nutschel_2020": {
+      "GBT": 0.236661,
+      "MLP": 0.267288,
+      "Ridge": 0.261654
+    },
+    "HEM3_HUMAN_Loggerenberg_2023": {
+      "GBT": 0.017884,
+      "MLP": 0.057009,
+      "Ridge": 0.040151
+    },
+    "PHOT_CHLRE_Chen_2023": {
+      "GBT": 0.100006,
+      "MLP": 0.084406,
+      "Ridge": 0.10694
+    },
+    "TRPC_THEMA_Chan_2017": {
+      "GBT": -0.024803,
+      "MLP": -0.018722,
+      "Ridge": -0.00674
+    }
+  },
+  "mean": {
+    "GBT": 0.082437,
+    "MLP": 0.097495,
+    "Ridge": 0.100501
+  },
+  "without_esta": {
+    "GBT": 0.031029,
+    "MLP": 0.040898,
+    "Ridge": 0.046784
+  }
+}
