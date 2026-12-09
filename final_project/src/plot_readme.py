@@ -29,7 +29,7 @@ def learning_panel(directory):
               handletextpad=.4, columnspacing=1.0)
     ax.set(xlabel="Training labels per assay", ylabel="Change in test Spearman ρ",
            ylim=(-.055, .165), yticks=[-.05, 0, .05, .10, .15])
-    fig.savefig(directory / "held_out_positions.png", dpi=240)
+    fig.savefig(directory / "poster_a_gbt_position.png", dpi=240)
     plt.close(fig)
 
 
@@ -71,7 +71,7 @@ def paired_panel(directory, fits):
     ax.grid(axis="x", color="#DEE3E9", lw=.7)
     ax.legend(ncol=2, frameon=False, loc="lower left", bbox_to_anchor=(0, 1),
               borderaxespad=0, handlelength=1.2)
-    fig.savefig(directory / "gains_by_assay.png", dpi=240)
+    fig.savefig(directory / "poster_b_paired_splits.png", dpi=240)
     plt.close(fig)
 
 
@@ -101,7 +101,7 @@ def print_details(directory):
             raise ValueError("Recheck the print-panel bounds for this poster size.")
         for name, box in {
             "esta_wild_type": (57, 392, 829, 660),
-            "split_overlap": (66, 1821, 566, 1965),
+            "poster_esta_split": (66, 1821, 566, 1965),
         }.items():
             poster.crop(box).save(directory / f"{name}.png")
 

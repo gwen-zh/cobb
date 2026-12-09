@@ -8,30 +8,30 @@ We held out entire residue positions in four ProteinGym assays. With **500 measu
 
 ### A. How much did structure add?
 
-<img src="final_project/results/figures/readme/held_out_positions.png" width="510" alt="Held-out positions, GBT. Geometry improves mean rank correlation at all four training budgets. SaProt alone stays close to zero change.">
+<img src="final_project/results/figures/readme/poster_a_gbt_position.png" width="510" alt="Held-out positions, GBT. Geometry improves mean rank correlation at all four training budgets. SaProt alone stays close to zero change.">
 
-This enlarged view of poster A’s held-out GBT panel shows the change in rank correlation from the same sequence baseline. Each point averages four assays over five splits each. Shading shows one standard deviation across the five split means for geometry and SaProt. Higher ρ means closer agreement with the experimental ranking.
+GBT, held-out sites. Each line shows the gain over the sequence baseline. Shading spans ±1 SD across five splits after averaging the four assays. The table gives absolute rank correlations at 500 labels.
 
-| At 500 labels | Baseline ρ | + Geometry ρ | + SaProt ρ |
-| --- | ---: | ---: | ---: |
-| Ridge | 0.287 | **0.387** | 0.278 |
-| GBT | 0.321 | **0.403** | 0.315 |
-| MLP | 0.264 | **0.361** | 0.273 |
+| Model | Baseline → geometry | + SaProt |
+| --- | ---: | ---: |
+| Ridge | 0.287 → **0.387** | 0.278 |
+| GBT | 0.321 → **0.403** | 0.315 |
+| MLP | 0.264 → **0.361** | 0.273 |
 
 [Full poster A figure](final_project/results/figures/fig02_learning_curves.pdf) · [Absolute scores](final_project/results/tables/mean_performance.csv) · [Paired changes and SD](final_project/results/tables/mean_paired_effects.csv) · [Plot code](final_project/src/plot.py)
 
 ### B. Which assays drove the average?
 
-<img src="final_project/results/figures/readme/gains_by_assay.png" width="510" alt="Five paired splits per assay. All five gains are positive for EstA and PHOT. Four of five are negative for TrpC.">
+<img src="final_project/results/figures/readme/poster_b_paired_splits.png" width="510" alt="Five paired splits per assay. All five gains are positive for EstA and PHOT. Four of five are negative for TrpC.">
 
 Each circle pairs two GBT fits on exactly the same training and test variants. The diamond is the five-split mean. **All five EstA splits improved. Only one TrpC split did.**
 
-| Assay | Baseline ρ | + Geometry ρ | Mean Δρ |
-| --- | ---: | ---: | ---: |
-| EstA | 0.166 | 0.402 | **+0.237** |
-| PHOT | 0.379 | 0.479 | +0.100 |
-| HMBS | 0.340 | 0.358 | +0.018 |
-| TrpC | 0.397 | 0.373 | **−0.025** |
+| Assay | Baseline → geometry | Mean Δρ |
+| --- | ---: | ---: |
+| EstA | 0.166 → 0.402 | **+0.237** |
+| PHOT | 0.379 → 0.479 | +0.100 |
+| HMBS | 0.340 → 0.358 | +0.018 |
+| TrpC | 0.397 → 0.373 | **−0.025** |
 
 Deltas use the unrounded paired scores. [All 20 plotted pairs (CSV)](final_project/results/symposium/figure_data/gbt_500_held_out_splits.csv) · [Full poster B figure](final_project/results/symposium/assets/analysis/paired_by_assay.pdf) · [All paired effects](final_project/results/tables/paired_effects.csv) · [Poster plot code](final_project/results/symposium/assets/analysis/plot_results.py) · [Phone panel code](final_project/src/plot_readme.py)
 
@@ -95,7 +95,7 @@ We sampled **1,500 single substitutions per protein** from ProteinGym v1.3 (6,00
 | [TrpC](final_project/data/processed/TRPC_THEMA_Chan_2017/variants.csv) | Growth fitness | 80 |
 | [HMBS](final_project/data/processed/HEM3_HUMAN_Loggerenberg_2023/variants.csv) | Enzyme activity | 338 |
 
-<img src="final_project/results/figures/readme/split_overlap.png" width="510" alt="EstA seed 17. The random split shares 133 positions between training and test. Holding out positions shares zero.">
+<img src="final_project/results/figures/readme/poster_esta_split.png" width="510" alt="EstA seed 17. The random split shares 133 positions between training and test. Holding out positions shares zero.">
 
 **Why the split matters.** On EstA (seed 17), both protocols used 500 training variants and 377 test variants. Random splitting put substitutions at **133 of the same sites** in both sets. Holding out whole positions reduced that overlap to **zero**. Across the four assays, the GBT geometry gain was +0.109 with random splitting and +0.082 with position holdout. The latter tests new positions within the same proteins. Transfer to a new protein remains untested.
 
@@ -117,7 +117,7 @@ In a held-out Ridge control at 500 labels, adding structure-aware SaProt gave ρ
 <details>
 <summary>What if we have only 50 measurements per assay?</summary>
 
-| Training labels | GBT baseline ρ | + Geometry ρ |
+| Labels | Baseline ρ | + Geometry ρ |
 | ---: | ---: | ---: |
 | 50 | 0.129 | 0.199 |
 | 100 | 0.179 | 0.277 |
