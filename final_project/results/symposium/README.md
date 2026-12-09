@@ -4,7 +4,7 @@ Yu-Hsin Chen, Ziyi Huang, and Wenxin Zhang · COBB 2035 · Fall 2026
 
 [Exhibited poster (36 × 42 in)](COBB2035_Symposium_Poster_36x42.pdf) · [Poster preview](COBB2035_Final_Poster_preview.png) · [Supplementary analysis](COBB2035_Conference_Supplement.pdf)
 
-The exhibited PDF features the S158Q and G135M prediction examples. The [earlier online symposium version](https://github.com/gwen-zh/cobb/blob/838b24d2596d3c7ecc2bb31f3cc674e1a4b731a8/final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) uses the S158/S172 structural illustration. The [earlier course-report poster (48 × 36 in)](../poster_48x36in.pdf) accompanies the original report.
+The exhibited poster includes the S158Q and G135M examples. The [figure data](figure_data/) contain the 20 paired GBT splits and the 377 EstA predictions from seed 17.
 
 ## Analyses included with the poster
 

@@ -1,92 +1,18 @@
-# Can wild-type structure improve mutation rankings at unseen sites?
+# Ranking mutation effects at unseen residue positions
 
-We held out entire residue positions in four ProteinGym assays. With **500 measured variants per assay** for training, adding local geometry to substitution features and ESM-2 raised mean test Spearman ρ from **0.321 to 0.403** for gradient-boosted trees (GBT). EstA thermostability showed the largest gain. TrpC growth fitness declined slightly.
+Can a protein’s wild-type structure help rank mutations at sites with no training measurements? Across four ProteinGym assays, adding local geometry to a sequence baseline raised mean test Spearman ρ from **0.321 to 0.403** for gradient-boosted trees trained on 500 variants per assay. The largest gain was in EstA thermostability. TrpC growth fitness declined slightly.
 
-[Exhibited poster (PDF)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Full report](final_project/REPORT.md) · [EstA cases](#two-esta-mutations) · [Data and splits](#data-and-splits) · [Poster Q&A](#poster-qa) · [Reproduce](#reproduce)
+[Symposium poster (PDF)](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Full report](final_project/REPORT.md) · [Result tables](final_project/results/tables/)
 
-## Results
+<img src="final_project/results/figures/readme/poster_a_gbt_position.png" width="510" alt="Poster A, gradient-boosted trees. Local geometry improves mean test rank correlation at all four training budgets.">
 
-### A. How much did structure add?
+**Poster A.** Each curve shows the change in rank correlation from adding geometry, SaProt, or both to the baseline at held-out sites. Shading spans one standard deviation across five splits after averaging the four assays. [Plotted values](final_project/results/tables/mean_paired_effects.csv) · [Full figure](final_project/results/figures/fig02_learning_curves.pdf) · [Plot code](final_project/src/plot.py)
 
-<img src="final_project/results/figures/readme/poster_a_gbt_position.png" width="510" alt="Held-out positions, GBT. Geometry improves mean rank correlation at all four training budgets. SaProt alone stays close to zero change.">
+[Data](#data) · [Methods](#methods) · [Models](#models) · [Results](#results) · [Reproduce](#reproduce)
 
-GBT, held-out sites. Each line shows the gain over the sequence baseline. Shading spans ±1 SD across five splits after averaging the four assays. The table gives absolute rank correlations at 500 labels.
+## Data
 
-| Model | Baseline → geometry | + SaProt |
-| --- | ---: | ---: |
-| Ridge | 0.287 → **0.387** | 0.278 |
-| GBT | 0.321 → **0.403** | 0.315 |
-| MLP | 0.264 → **0.361** | 0.273 |
-
-[Full poster A figure](final_project/results/figures/fig02_learning_curves.pdf) · [Absolute scores](final_project/results/tables/mean_performance.csv) · [Paired changes and SD](final_project/results/tables/mean_paired_effects.csv) · [Plot code](final_project/src/plot.py)
-
-### B. Which assays drove the average?
-
-<img src="final_project/results/figures/readme/poster_b_paired_splits.png" width="510" alt="Five paired splits per assay. All five gains are positive for EstA and PHOT. Four of five are negative for TrpC.">
-
-Each circle pairs two GBT fits on exactly the same training and test variants. The diamond is the five-split mean. **All five EstA splits improved. Only one TrpC split did.**
-
-| Assay | Baseline → geometry | Mean Δρ |
-| --- | ---: | ---: |
-| EstA | 0.166 → 0.402 | **+0.237** |
-| PHOT | 0.379 → 0.479 | +0.100 |
-| HMBS | 0.340 → 0.358 | +0.018 |
-| TrpC | 0.397 → 0.373 | **−0.025** |
-
-Deltas use the unrounded paired scores. [All 20 plotted pairs (CSV)](final_project/results/symposium/figure_data/gbt_500_held_out_splits.csv) · [Full poster B figure](final_project/results/symposium/assets/analysis/paired_by_assay.pdf) · [All paired effects](final_project/results/tables/paired_effects.csv) · [Poster plot code](final_project/results/symposium/assets/analysis/plot_results.py) · [Phone panel code](final_project/src/plot_readme.py)
-
-### C. Did buried sites benefit more?
-
-<img src="final_project/results/figures/fig03_environments.png" width="720" alt="Poster C at RSA 0.20. Across all three regressors, the mean gain from adding geometry is larger for exposed sites.">
-
-At the poster’s relative solvent accessibility (RSA) cutoff of **0.20**, exposed sites gained more from geometry for each regressor. Moving the boundary changed the answer. With Ridge, buried sites gained more at **0.30**. The same 15 assay–split pairs were scored each time. TrpC had too few exposed test sites for this comparison.
-
-| RSA cutoff · Ridge | Buried Δρ | Exposed Δρ |
-| --- | ---: | ---: |
-| 0.20 | +0.044 | **+0.066** |
-| 0.25 | **+0.064** | +0.050 |
-| 0.30 | **+0.085** | +0.022 |
-
-<details>
-<summary>Read the six geometry gains plotted at RSA 0.20</summary>
-
-| Geometry gain | Buried Δρ | Exposed Δρ |
-| --- | ---: | ---: |
-| Ridge | +0.044 | +0.066 |
-| GBT | +0.010 | +0.036 |
-| MLP | +0.057 | +0.070 |
-
-</details>
-
-[Full poster C figure](final_project/results/figures/fig03_environments.pdf) · [Matched splits](final_project/results/tables/matched_environment_effects.csv) · [Ridge cutoff data](final_project/results/symposium/assets/analysis/cutoff_data.csv) · [Cutoff analysis](final_project/results/symposium/analysis/analyze_fold_sensitivity.py)
-
-## Two EstA mutations
-
-<img src="final_project/results/figures/readme/esta_wild_type.png" width="650" alt="From the exhibited poster. The predicted wild-type EstA fold with Ser158 and Gly135 marked, followed by close-ups of each site near Ser172.">
-
-Both positions are buried in the predicted **wild-type** structure. In the poster’s **ridge regression** examples, geometry moved S158Q closer to its observed thermostability rank and moved G135M farther away. The dashed lines mark distances between oxygen atoms in the wild-type model.
-
-| Variant | Predicted percentile, baseline → geometry | Observed percentile |
-| --- | ---: | ---: |
-| S158Q | 94 → 20 | 9 |
-| G135M | 68 → 2 | 100 |
-
-We selected these two cases after evaluation. Each percentile averages two held-out test appearances with 500 training labels. [Case data](final_project/results/tables/cases.csv) · [Measured EstA scores](final_project/data/processed/ESTA_BACSU_Nutschel_2020/variants.csv) · [Wild-type coordinates](final_project/data/processed/ESTA_BACSU_Nutschel_2020/reference.pdb) · [Case selection](final_project/src/summarize.py)
-
-<details>
-<summary>Supplement · See all 377 EstA observations from one GBT split</summary>
-
-![Measured versus predicted EstA thermostability ranks, with and without geometry on the same 377 variants.](final_project/results/symposium/assets/analysis/esta_measured_vs_predicted.png)
-
-For seed 17, both models ranked the same **377 variants at 42 held-out sites**. Spearman ρ went from **0.188 to 0.328**. Each point is one variant. Red diamonds mark median predicted ranks within measured quintiles.
-
-[377 measured scores and both predictions (CSV)](final_project/results/symposium/figure_data/esta_seed17_predictions.csv) · [Vector figure](final_project/results/symposium/assets/analysis/esta_measured_vs_predicted.pdf) · [Scatterplot code](final_project/results/symposium/assets/analysis/plot_results.py)
-
-</details>
-
-## Data and splits
-
-We sampled **1,500 single substitutions per protein** from ProteinGym v1.3 (6,000 total). Each assay has its own measurement scale and its own fitted models. The assay links below open the individual variants, measured scores and wild-type site features.
+We sampled **1,500 single amino-acid substitutions per assay** from ProteinGym v1.3, for 6,000 measured variants. Each assay link opens the variant-level measurements and wild-type site features.
 
 | Assay and readout | Sites sampled |
 | --- | ---: |
@@ -95,62 +21,95 @@ We sampled **1,500 single substitutions per protein** from ProteinGym v1.3 (6,00
 | [TrpC](final_project/data/processed/TRPC_THEMA_Chan_2017/variants.csv) · growth fitness | 80 |
 | [HMBS](final_project/data/processed/HEM3_HUMAN_Loggerenberg_2023/variants.csv) · enzyme activity | 338 |
 
-<img src="final_project/results/figures/readme/poster_esta_split.png" width="510" alt="EstA seed 17. The random split shares 133 positions between training and test. Holding out positions shares zero.">
+[Assay metadata](final_project/results/tables/assay_metadata.csv) · [Reference structures](final_project/data/processed/) · [Data provenance](final_project/data/provenance.json)
 
-**Why the split matters.** On EstA (seed 17), both protocols used 500 training variants and 377 test variants. Random splitting put substitutions at **133 of the same sites** in both sets. Holding out whole positions reduced that overlap to **zero**. Across the four assays, the GBT geometry gain was +0.109 with random splitting and +0.082 with position holdout. The latter tests new positions within the same proteins. Transfer to a new protein remains untested.
+## Methods
 
-[Assay metadata](final_project/results/tables/assay_metadata.csv) · [Splits and variant IDs](final_project/results/tables/splits.json) · [Split code](final_project/src/benchmark.py) · [Split figure code](final_project/results/symposium/assets/methods/plot_methods.py)
+**Hold out whole positions.** All substitutions at a residue position go into the same partition. In one EstA split, random sampling shared **133 positions** between training and test. Position holdout shared **zero**, with the same sample sizes of 500 training and 377 test variants.
 
-## Poster Q&A
+<img src="final_project/results/figures/readme/poster_esta_split.png" width="510" alt="EstA seed 17. Training and test sets share 133 residue positions under random splitting and zero under position holdout.">
 
-<details>
-<summary>What information went into the baseline, geometry and SaProt?</summary>
+**Score ranking agreement.** We compared models on the same test variants at training budgets of 50, 100, 250 and 500 labels per assay. We calculated Spearman ρ within each test split and gave each assay equal weight. At 500 labels, the mean GBT gain from geometry was **+0.109** with random splitting and **+0.082** with position holdout. The latter tests transfer to new sites within the four studied proteins.
 
-The baseline combines amino-acid substitution descriptors with frozen ESM-2 embeddings. Geometry adds relative solvent accessibility, secondary structure and the number of Cα neighbors within 8 Å (more than two positions apart in sequence). SaProt uses sequence and Foldseek 3Di tokens from the wild-type structure. Embedding features use the mutant–wild-type difference at the substituted site. Scaling, PCA and model selection use training data within each budget.
+[Split assignments](final_project/results/tables/splits.json) · [Split figure code](final_project/results/symposium/assets/methods/plot_methods.py) · [Paired gains](final_project/results/tables/mean_paired_effects.csv)
 
-In a held-out Ridge control at 500 labels, adding structure-aware SaProt gave ρ = 0.278. Adding the sequence-only SaProt checkpoint gave 0.317. The checkpoints also differ in pretraining input.
+## Models
 
-[Features in the report](final_project/REPORT.md#feature-representations) · [Embedding code](final_project/src/embed.py) · [Control scores](final_project/results/tables/mean_performance.csv)
+We fit **ridge regression**, **gradient-boosted trees (GBT)** and a **multilayer perceptron (MLP)** separately for each assay. On identical splits, each model started with substitution descriptors and the change in the frozen ESM-2 embedding at the mutated site. We added the following features individually and together.
 
-</details>
+- **Local geometry.** Wild-type solvent accessibility, secondary structure and the count of Cα neighbors within 8 Å, excluding positions within two residues along the sequence.
+- **SaProt.** The mutant–wild-type difference in the frozen SaProt embedding at the site. Both sequences use the same wild-type Foldseek 3Di tokens.
 
-<details>
-<summary>What if we have only 50 measurements per assay?</summary>
+Scaling, embedding reduction and model selection used training data within each label budget. [Feature definitions](final_project/REPORT.md#feature-representations) · [Embedding code](final_project/src/embed.py) · [Model fitting](final_project/src/benchmark.py)
 
-| Labels | Baseline ρ | + Geometry ρ |
-| ---: | ---: | ---: |
-| 50 | 0.129 | 0.199 |
-| 100 | 0.179 | 0.277 |
-| 250 | 0.260 | 0.368 |
-| 500 | 0.321 | 0.403 |
+## Results
 
-These are held-out-position scores averaged over the four assays. With the sequence embedding omitted at 500 labels, substitution descriptors plus geometry reached **0.390**.
+### Model performance at held-out sites
 
-[Mean performance](final_project/results/tables/mean_performance.csv) · [Descriptor-only refit](final_project/results/symposium/assets/analysis/refit_descriptors.csv)
+At 500 labels, geometry improved the mean ranking for all three regressors. Adding SaProt alone changed mean ρ by −0.009 to +0.009.
 
-</details>
+| Model | Baseline → geometry | + SaProt |
+| --- | ---: | ---: |
+| Ridge | 0.287 → **0.387** | 0.278 |
+| GBT | 0.321 → **0.403** | 0.315 |
+| MLP | 0.264 → **0.361** | 0.273 |
 
-<details>
-<summary>How many predictions were checked?</summary>
+[Mean scores for every model and budget](final_project/results/tables/mean_performance.csv)
 
-The archive contains **3,520 fits**, including 160 sequence-only SaProt control fits, **40 split manifests** and **1,331,616 test predictions**. Test sets contain 359–399 variants. Results use within-split correlations and equal assay weights. The same variants can reappear across seeds, so the five splits describe variation across partitions.
+### Assay differences
 
-[Prediction audit](final_project/results/tables/audit.json) · [Per-fit metrics](final_project/results/tables/metrics.csv) · [All predictions (CSV.gz)](final_project/results/tables/predictions.csv.gz)
+<img src="final_project/results/figures/readme/poster_b_paired_splits.png" width="510" alt="Poster B. Twenty paired GBT splits. Geometry improved all five EstA splits and one of five TrpC splits.">
 
-</details>
+**Poster B.** Each circle compares GBT fits with and without geometry on the same split at 500 labels. Diamonds mark five-split means. EstA improved in all five splits. TrpC improved in one.
+
+| Assay | Baseline → geometry | Mean Δρ |
+| --- | ---: | ---: |
+| EstA | 0.166 → 0.402 | **+0.237** |
+| PHOT | 0.379 → 0.479 | +0.100 |
+| HMBS | 0.340 → 0.358 | +0.018 |
+| TrpC | 0.397 → 0.373 | **−0.025** |
+
+Δρ uses the unrounded scores. [20 plotted pairs (CSV)](final_project/results/symposium/figure_data/gbt_500_held_out_splits.csv) · [All paired effects](final_project/results/tables/paired_effects.csv) · [Plot code](final_project/src/plot_readme.py)
+
+### Buried and exposed sites
+
+<img src="final_project/results/figures/fig03_environments.png" width="720" alt="Poster C. At an RSA cutoff of 0.20, adding geometry gave a larger mean gain for exposed sites in all three models.">
+
+**Poster C.** Exposed sites gained more from geometry in all three models at a relative solvent accessibility (RSA) cutoff of 0.20. Changing only the cutoff reversed the ordering for ridge regression. This comparison uses the same 15 splits across three assays. TrpC had too few exposed test sites to include.
+
+| RSA cutoff · Ridge | Buried Δρ | Exposed Δρ |
+| --- | ---: | ---: |
+| 0.20 | +0.044 | **+0.066** |
+| 0.25 | **+0.064** | +0.050 |
+| 0.30 | **+0.085** | +0.022 |
+
+[Panel C data](final_project/results/tables/matched_environment_effects.csv) · [Plot code](final_project/src/plot.py) · [Cutoff data](final_project/results/symposium/assets/analysis/cutoff_data.csv) · [Cutoff analysis](final_project/results/symposium/analysis/analyze_fold_sensitivity.py)
+
+### Two EstA mutations
+
+<img src="final_project/results/figures/readme/esta_wild_type.png" width="650" alt="Wild-type EstA and close-ups of Ser158 and Gly135, taken from the exhibited poster.">
+
+Both sites are buried in the predicted wild-type structure. Adding geometry moved the ridge prediction for **S158Q** closer to its measured thermostability rank and **G135M** farther away. These two cases were selected after evaluation. Each percentile averages two held-out test appearances at 500 labels.
+
+| Variant | Predicted percentile, baseline → geometry | Observed percentile |
+| --- | ---: | ---: |
+| S158Q | 94 → 20 | 9 |
+| G135M | 68 → 2 | 100 |
+
+[Case data](final_project/results/tables/cases.csv) · [Wild-type coordinates](final_project/data/processed/ESTA_BACSU_Nutschel_2020/reference.pdb) · [Case selection](final_project/src/summarize.py)
+
+The supplement shows all **377 EstA variants at 42 held-out sites** from one GBT split (seed 17). On those same variants, geometry raised ρ from 0.188 to 0.328. [Measured scores and both predictions (CSV)](final_project/results/symposium/figure_data/esta_seed17_predictions.csv) · [Predicted vs. measured ranks](final_project/results/symposium/assets/analysis/esta_measured_vs_predicted.pdf)
 
 ## Reproduce
 
-From the repository root, regenerate the phone-sized figure panels and both figure-data CSVs using the archived results.
+From the repository root, rebuild the README figures and the two figure-data CSVs from the archived results.
 
 ```bash
 python final_project/src/plot_readme.py
 ```
 
-[README figure and data export](final_project/src/plot_readme.py) · [Environment and full benchmark instructions](final_project/README.md) · [Symposium figure sources](final_project/results/symposium/assets/FIGURES.md) · [All result tables](final_project/results/tables/)
+[Environment and full benchmark](final_project/README.md) · [Symposium figure sources](final_project/results/symposium/assets/FIGURES.md) · [All test predictions (CSV.gz)](final_project/results/tables/predictions.csv.gz) · [Prediction audit](final_project/results/tables/audit.json)
 
 **Wenxin Zhang, Ziyi Huang and Yu-Hsin Chen** · Carnegie Mellon University · COBB 2035 Symposium
 
-[Exhibited 36 × 42 in poster](final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) · [Print preview](final_project/results/symposium/COBB2035_Final_Poster_preview.png) · [Conference supplement](final_project/results/symposium/COBB2035_Conference_Supplement.pdf) · [Earlier 48 × 36 in course poster](final_project/results/poster_48x36in.pdf)
-
-Data and reference structures from [ProteinGym v1.3](https://zenodo.org/records/15293562). [Data provenance](final_project/data/provenance.json) · [Data license](final_project/data/PROTEINGYM_LICENSE.txt) · [ESM-2](https://github.com/facebookresearch/esm) · [SaProt](https://github.com/westlake-repl/SaProt) · [Assay and method citations](final_project/REPORT.md#references)
+Data and reference structures from [ProteinGym v1.3](https://zenodo.org/records/15293562). Encoders from [ESM-2](https://github.com/facebookresearch/esm) and [SaProt](https://github.com/westlake-repl/SaProt). [Data license](final_project/data/PROTEINGYM_LICENSE.txt) · [Assay and method citations](final_project/REPORT.md#references)
