@@ -88,12 +88,12 @@ For seed 17, both models ranked the same **377 variants at 42 held-out sites**. 
 
 We sampled **1,500 single substitutions per protein** from ProteinGym v1.3 (6,000 total). Each assay has its own measurement scale and its own fitted models. The assay links below open the individual variants, measured scores and wild-type site features.
 
-| Variant data | Experimental readout | Sites sampled |
-| --- | --- | ---: |
-| [PHOT](final_project/data/processed/PHOT_CHLRE_Chen_2023/variants.csv) | Fluorescence | 118 |
-| [EstA](final_project/data/processed/ESTA_BACSU_Nutschel_2020/variants.csv) | Thermostability | 167 |
-| [TrpC](final_project/data/processed/TRPC_THEMA_Chan_2017/variants.csv) | Growth fitness | 80 |
-| [HMBS](final_project/data/processed/HEM3_HUMAN_Loggerenberg_2023/variants.csv) | Enzyme activity | 338 |
+| Assay and readout | Sites sampled |
+| --- | ---: |
+| [PHOT](final_project/data/processed/PHOT_CHLRE_Chen_2023/variants.csv) · fluorescence | 118 |
+| [EstA](final_project/data/processed/ESTA_BACSU_Nutschel_2020/variants.csv) · thermostability | 167 |
+| [TrpC](final_project/data/processed/TRPC_THEMA_Chan_2017/variants.csv) · growth fitness | 80 |
+| [HMBS](final_project/data/processed/HEM3_HUMAN_Loggerenberg_2023/variants.csv) · enzyme activity | 338 |
 
 <img src="final_project/results/figures/readme/poster_esta_split.png" width="510" alt="EstA seed 17. The random split shares 133 positions between training and test. Holding out positions shares zero.">
 
