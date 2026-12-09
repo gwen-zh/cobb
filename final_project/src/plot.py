@@ -68,6 +68,21 @@ def overall_plot(performance: pd.DataFrame) -> None:
     save(figure, "fig01_performance")
 
 
+def draw_learning_panel(ax, data: pd.DataFrame) -> None:
+    """Draw one model and split from the poster learning curves."""
+    for comparison in SHORT:
+        subset = data[data["comparison"] == comparison].set_index("train_n").loc[list(BUDGETS)]
+        x = np.arange(len(BUDGETS))
+        mean, sd = subset["mean_delta"].to_numpy(), subset["sd_seed_macro"].to_numpy()
+        ax.plot(x, mean, color=COLORS[comparison], lw=2.1, marker="o", ms=4.5)
+        if comparison != "Both":
+            ax.fill_between(x, mean - sd, mean + sd, color=COLORS[comparison], alpha=0.13, linewidth=0)
+    ax.axhline(0, color="#81909d", lw=1, ls="--", zorder=0)
+    ax.grid(axis="y", alpha=0.19)
+    ax.set_xticks(np.arange(len(BUDGETS)), BUDGETS)
+    ax.tick_params(length=0)
+
+
 def learning_plot(paired: pd.DataFrame) -> None:
     figure, axes = plt.subplots(2, 3, figsize=(10.4, 5.4), sharex=True, sharey=True, layout="constrained")
     for row, split in enumerate(SPLIT_NAMES):
@@ -75,17 +90,7 @@ def learning_plot(paired: pd.DataFrame) -> None:
             ax = axes[row, column]
             data = paired[(paired["split"] == split) & (paired["model"] == model)
                           & (paired["environment"] == "all")]
-            for comparison in SHORT:
-                subset = data[data["comparison"] == comparison].set_index("train_n").loc[list(BUDGETS)]
-                x = np.arange(len(BUDGETS))
-                mean, sd = subset["mean_delta"].to_numpy(), subset["sd_seed_macro"].to_numpy()
-                ax.plot(x, mean, color=COLORS[comparison], lw=2.1, marker="o", ms=4.5)
-                if comparison != "Both":
-                    ax.fill_between(x, mean - sd, mean + sd, color=COLORS[comparison], alpha=0.13, linewidth=0)
-            ax.axhline(0, color="#81909d", lw=1, ls="--", zorder=0)
-            ax.grid(axis="y", alpha=0.19)
-            ax.set_xticks(np.arange(len(BUDGETS)), BUDGETS)
-            ax.tick_params(length=0)
+            draw_learning_panel(ax, data)
             if row == 0:
                 ax.set_title(model, fontweight="bold")
             if column == 0:

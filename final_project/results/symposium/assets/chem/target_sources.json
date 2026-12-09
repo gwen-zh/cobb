@@ -1,0 +1,58 @@
+{
+  "provenance": "All four are project ProteinGym AlphaFold2 wild-type reference coordinates. Displayed range is min\u2013max residue position among the 1,500 selected variants for this assay; all intervening residues are rendered, including those without selected substitutions. Each ribbon is independently scaled.",
+  "colors": {
+    "helix": "#4f7fa7",
+    "strand": "#cea053",
+    "coil": "#8ba3ae"
+  },
+  "targets": {
+    "EstA": {
+      "source": "data/processed/ESTA_BACSU_Nutschel_2020/reference.pdb",
+      "chain": "A",
+      "displayed_span": [
+        32,
+        205
+      ],
+      "size": [
+        1000,
+        873
+      ]
+    },
+    "HMBS": {
+      "source": "data/processed/HEM3_HUMAN_Loggerenberg_2023/reference.pdb",
+      "chain": "A",
+      "displayed_span": [
+        19,
+        360
+      ],
+      "size": [
+        1000,
+        810
+      ]
+    },
+    "PHOT": {
+      "source": "data/processed/PHOT_CHLRE_Chen_2023/reference.pdb",
+      "chain": "A",
+      "displayed_span": [
+        1,
+        118
+      ],
+      "size": [
+        1000,
+        606
+      ]
+    },
+    "TrpC": {
+      "source": "data/processed/TRPC_THEMA_Chan_2017/reference.pdb",
+      "chain": "A",
+      "displayed_span": [
+        40,
+        233
+      ],
+      "size": [
+        910,
+        900
+      ]
+    }
+  }
+}

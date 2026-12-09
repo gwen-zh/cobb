@@ -26,14 +26,15 @@ The best model in this setting was GBT with ESM-2 and conventional structure (ρ
 | [src/fetch_inputs.py](src/fetch_inputs.py) · [src/prepare.py](src/prepare.py) | Download source data and checkpoints, check residue mappings, and compute conventional structure features |
 | [src/embed.py](src/embed.py) | Extract frozen ESM-2, structure-aware SaProt, and sequence-only SaProt control embeddings |
 | [src/benchmark.py](src/benchmark.py) · [src/summarize.py](src/summarize.py) | Fit models with shared splits, audit test predictions, and export paired results |
-| [src/plot.py](src/plot.py) · [src/publish.py](src/publish.py) | Render the scientific figures, report PDF, and poster |
+| [src/plot.py](src/plot.py) · [src/publish.py](src/publish.py) | Render the scientific figures and report PDF |
 | [results/tables/metrics.csv](results/tables/metrics.csv) · [results/tables/mean_paired_effects.csv](results/tables/mean_paired_effects.csv) | Per-fit results for 3,360 main fits and 160 sequence-only control fits, plus effect-size summaries |
 | [results/tables/splits.json](results/tables/splits.json) · [results/tables/predictions.csv.gz](results/tables/predictions.csv.gz) · [results/tables/audit.json](results/tables/audit.json) | 40 split manifests, 1,331,616 test predictions, and leakage/score checks |
-| [Final symposium poster (36 × 42 in)](results/symposium/COBB2035_Symposium_Poster_36x42.pdf) | Print-ready presentation poster |
-| [results/figures/](results/figures/) · [Report PDF](results/final_report.pdf) · [Original poster (48 × 36 in)](results/poster_48x36in.pdf) | Five individual figures and the formatted project materials |
+| Additional analyses | [Scientific figures and run results](results/symposium/) |
+| [results/figures/](results/figures/) · [Report PDF](results/final_report.pdf) | Five individual figures and the formatted course-report materials |
+| [Exhibited symposium poster (36 × 42 in)](results/symposium/COBB2035_Symposium_Poster_36x42.pdf) | Print edition shown at the symposium |
 | [WALKTHROUGH_ZH.md](WALKTHROUGH_ZH.md) | Chinese walkthrough and English presentation notes |
 
-## Rebuild the figures and PDFs
+## Rebuild the figures and report PDF
 
 From the repository root, use the checked-in result tables and reference coordinates.
 
@@ -43,10 +44,11 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install 'numpy>=1.26' 'pandas>=2.1' 'matplotlib>=3.8' 'reportlab>=4'
 python src/plot.py
+python src/plot_readme.py
 python src/publish.py
 ```
 
-These commands use the stored benchmark results and run on CPU. Edit [REPORT.md](REPORT.md) to update the report text. The original 48 × 36 in poster layout is in [src/publish.py](src/publish.py).
+These CPU commands use the archived results to rebuild the figures, the two symposium data extracts and the report PDF. The report text is in [REPORT.md](REPORT.md).
 
 ## Re-run the full benchmark
 
@@ -60,6 +62,7 @@ python src/embed.py --device auto --batch-size 32
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python src/benchmark.py --workers 4
 python src/summarize.py
 python src/plot.py
+python src/plot_readme.py
 python src/publish.py
 ```
 
