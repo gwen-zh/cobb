@@ -1,138 +1,123 @@
-"""Render the mobile README figures from the archived benchmark tables."""
+"""Build the symposium README panels and browseable extracts from archived results."""
 
 import argparse
-import csv
-import json
-from collections import defaultdict
 from pathlib import Path
-from statistics import mean
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
+from PIL import Image
 
-PROJECT = Path(__file__).resolve().parents[1]
-TABLES = PROJECT / "results" / "tables"
+from plot import draw_learning_panel, style
+from settings import ASSAYS, RESULTS, SEEDS
+
+SYMPOSIUM = RESULTS / "symposium"
+TABLES = RESULTS / "tables"
 ESTA = "ESTA_BACSU_Nutschel_2020"
-INK, MUTED, TEAL, ORANGE, GRID = "#182c43", "#5c7085", "#08786f", "#9d481d", "#e4eaf0"
 
 
-def read_rows(filename):
-    with (TABLES / filename).open(newline="", encoding="utf-8") as handle:
-        return list(csv.DictReader(handle))
-
-
-def save(fig, directory, name):
-    fig.savefig(directory / f"{name}.png", dpi=220, facecolor="white")
+def learning_panel(directory):
+    data = pd.read_csv(TABLES / "mean_paired_effects.csv")
+    subset = data.query("split == 'position' and model == 'GBT' and environment == 'all'")
+    fig, ax = plt.subplots(figsize=(4.7, 2.95), layout="constrained")
+    draw_learning_panel(ax, subset)
+    labels = ["Geometry", "SaProt", "Both"]
+    ax.legend(ax.get_lines()[:3], labels, ncol=3, frameon=False, loc="lower left",
+              bbox_to_anchor=(0, 1.01), borderaxespad=0, handlelength=1.6,
+              handletextpad=.4, columnspacing=1.0)
+    ax.set(xlabel="Training labels per assay", ylabel="Change in test Spearman ρ",
+           ylim=(-.055, .165), yticks=[-.05, 0, .05, .10, .15])
+    fig.savefig(directory / "held_out_positions.png", dpi=240)
     plt.close(fig)
 
 
-def plot_main(directory):
-    values = {}
-    for row in read_rows("mean_performance.csv"):
-        if (row["split"], row["train_n"], row["model"]) == ("position", "500", "GBT"):
-            if row["features"] in ("D+E", "D+E+S"):
-                if (row["n_assays"], row["n_fits"]) != ("4", "20"):
-                    raise ValueError("Expected a summary of 20 fits across four assays")
-                values[row["features"]] = float(row["mean_rho"])
-    baseline, geometry = (values[key] for key in ("D+E", "D+E+S"))
-    print(f"Held-out positions, 500 labels, GBT: {baseline:.6f} -> {geometry:.6f}")
-    fig, ax = plt.subplots(figsize=(4.6, 2.18))
-    fig.subplots_adjust(left=.06, right=.94, bottom=.29, top=.93)
-    for y, label, value, color in (
-        (1, "Baseline", baseline, MUTED),
-        (0, "+ Local geometry", geometry, TEAL),
-    ):
-        ax.barh(y, value, height=.34, color=color)
-        ax.text(0, y+.26, label, va="bottom", color=INK, fontsize=13, weight="bold")
-        ax.annotate(f"{value:.3f}", (value, y), xytext=(6, 0),
-                    textcoords="offset points", va="center", color=color,
-                    fontsize=15, weight="bold")
-    ax.set(xlim=(0, .5), ylim=(-.34, 1.55),
-           yticks=[], xticks=[0, .1, .2, .3, .4, .5], xlabel="Test Spearman ρ")
-    ax.grid(axis="x", color=GRID)
+def export_paired_fits(directory):
+    metrics = pd.read_csv(TABLES / "metrics.csv")
+    fits = metrics.query("split == 'position' and train_n == 500 and model == 'GBT'")
+    fits = fits[fits.features.isin(["D+E", "D+E+S"])]
+    table = fits.pivot(index=["assay", "seed"], columns="features", values="rho")
+    table = table.rename(columns={"D+E": "baseline_rho", "D+E+S": "geometry_rho"})
+    table["delta_rho"] = table.geometry_rho - table.baseline_rho
+    table = table.reset_index()
+    order = {a["id"]: a["label"] for a in ASSAYS}
+    expected = {(assay, seed) for assay in order for seed in SEEDS}
+    if set(zip(table.assay, table.seed)) != expected or table.isna().any().any():
+        raise ValueError("Incomplete set of paired assay and seed scores.")
+    table.insert(0, "protein", table.assay.map(order))
+    table.to_csv(directory / "gbt_500_held_out_splits.csv", index=False)
+    return table
+
+
+def paired_panel(directory, fits):
+    # Poster B uses blue circles for matched splits and a red diamond for their mean.
+    fig, ax = plt.subplots(figsize=(4.7, 2.9), layout="constrained")
+    means = fits.groupby("protein").delta_rho.mean().sort_values(ascending=False)
+    for i, (protein, mean_gain) in enumerate(means.items()):
+        gains = fits.loc[fits.protein.eq(protein)].sort_values("seed").delta_rho
+        ax.hlines(i, gains.min(), gains.max(), color="#C0CBD5", lw=1.25)
+        offset = [(j - 2) * .08 + i for j in range(len(gains))]
+        ax.scatter(gains, offset, s=28, facecolor="#D6E3ED", edgecolor="#234B86",
+                   lw=1, zorder=3, label="Paired split" if i == 0 else None)
+        ax.scatter(mean_gain, i, marker="D", s=46, color="#AA263D", edgecolor="white",
+                   lw=.65, zorder=4, label="Five-split mean" if i == 0 else None)
+    ax.axvline(0, color="#596673", ls="--", lw=.9)
+    ax.set(yticks=range(len(means)), yticklabels=means.index, ylim=(len(means)-.52, -.5),
+           xlim=(-.16, .37), xticks=[-.1, 0, .1, .2, .3], xlabel="Change in test Spearman ρ")
+    ax.tick_params(axis="y", length=0)
+    ax.spines["left"].set_visible(False)
     ax.set_axisbelow(True)
-    save(fig, directory, "held_out_positions")
+    ax.grid(axis="x", color="#DEE3E9", lw=.7)
+    ax.legend(ncol=2, frameon=False, loc="lower left", bbox_to_anchor=(0, 1),
+              borderaxespad=0, handlelength=1.2)
+    fig.savefig(directory / "gains_by_assay.png", dpi=240)
+    plt.close(fig)
 
 
-def plot_assays(directory):
-    with (PROJECT / "assays.json").open(encoding="utf-8") as handle:
-        assay_labels = {row["id"]: row["label"] for row in json.load(handle)}
-    by_assay = defaultdict(list)
-    for row in read_rows("paired_effects.csv"):
-        setting = (row["split"], row["train_n"], row["model"], row["comparison"], row["environment"])
-        if setting == ("position", "500", "GBT", "Conventional", "all"):
-            by_assay[assay_labels[row["assay"]]].append(float(row["delta_rho"]))
-    if set(by_assay) != set(assay_labels.values()) or any(len(v) != 5 for v in by_assay.values()):
-        raise ValueError("Expected five paired gains for each of the four assays")
-    results = sorted(((mean(v), k) for k, v in by_assay.items()), reverse=True)
-    print("Mean paired gains: " + ", ".join(f"{assay} {delta:+.6f}" for delta, assay in results))
-    fig, ax = plt.subplots(figsize=(4.6, 2.45))
-    fig.subplots_adjust(left=.24, right=.97, bottom=.27, top=.95)
-    for y, (value, label) in enumerate(results):
-        color = TEAL if value >= 0 else ORANGE
-        ax.barh(y, value, color=color, height=.41)
-        value_label = f"{value:+.3f}".replace("-", "−")
-        ax.annotate(value_label, (max(0, value), y), xytext=(6, 0),
-                    textcoords="offset points", va="center", color=color,
-                    fontsize=13, weight="bold")
-    ax.set(xlim=(-.065, .328), xticks=[0, .1, .2, .3],
-           yticks=list(range(len(results))), yticklabels=[name for _, name in results],
-           xlabel="Change in test Spearman ρ")
-    ax.invert_yaxis()
-    ax.grid(axis="x", color=GRID)
-    ax.set_axisbelow(True)
-    ax.axvline(0, color=MUTED, linewidth=1)
-    ax.tick_params(axis="y", length=0, pad=7)
-    save(fig, directory, "gains_by_assay")
+def export_esta_predictions(directory):
+    # Preserve the stored score strings. Pair only predictions for the same variant.
+    keys = ["variant_id", "position", "observed"]
+    rows = []
+    for frame in pd.read_csv(TABLES / "predictions.csv.gz", dtype=str, chunksize=100_000):
+        selected = frame.query(
+            "assay == @ESTA and split == 'position' and seed == '17' and "
+            "train_n == '500' and model == 'GBT' and features in ['D+E','D+E+S']"
+        )
+        rows.append(selected[keys + ["features", "predicted"]])
+    paired = pd.concat(rows).pivot(index=keys, columns="features", values="predicted")
+    paired = paired.rename(columns={"D+E": "baseline_prediction", "D+E+S": "geometry_prediction"})
+    paired = paired.reset_index()
+    if len(paired) != 377 or paired.position.nunique() != 42 or paired.isna().any().any():
+        raise ValueError("Expected paired predictions for 377 EstA variants at 42 sites.")
+    paired["position"] = paired.position.astype(int)
+    paired.sort_values(["position", "variant_id"]).to_csv(directory / "esta_seed17_predictions.csv", index=False)
 
 
-def plot_split(directory):
-    with (PROJECT / "data" / "processed" / ESTA / "variants.csv").open(newline="") as handle:
-        sites = {row["variant_id"]: int(row["position"]) for row in csv.DictReader(handle)}
-    with (TABLES / "splits.json").open() as handle:
-        selected = {row["split"]: row for row in json.load(handle)
-                    if row["assay"] == ESTA and row["seed"] == 17}
-    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(4.6, 2.95))
-    fig.subplots_adjust(left=.18, right=.95, top=.86, bottom=.19, hspace=.80)
-    for ax, protocol, label in zip(axes, ("random", "position"),
-                                   ("Random variants", "Hold out positions"), strict=True):
-        train = {sites[key] for key in selected[protocol]["train_order"][:500]}
-        test = {sites[key] for key in selected[protocol]["test"]}
-        shared = train & test
-        print(f"EstA seed 17, {protocol}: {len(shared)} shared residue positions")
-        for y, group, color in ((1, train, MUTED), (0, test, TEAL)):
-            ax.vlines(sorted(group), y-.23, y+.23, color=color, linewidth=.8)
-            ax.vlines(sorted(shared), y-.23, y+.23, color=ORANGE, linewidth=.9)
-        ax.set_title(f"{label}  ·  {len(shared)} shared", loc="left", weight="bold", fontsize=13)
-        ax.set(xlim=(min(sites.values())-1, max(sites.values())+1), ylim=(-.5, 1.5),
-               yticks=[0, 1], yticklabels=["Test", "Train"])
-        ax.tick_params(axis="y", length=0)
-    axes[-1].set(xticks=[32, 75, 125, 175, 205], xlabel="EstA residue position")
-    save(fig, directory, "split_overlap")
+def print_details(directory):
+    # Boxes in pixels of the 1728 × 2016 preview rendered from the exhibited PDF.
+    with Image.open(SYMPOSIUM / "COBB2035_Final_Poster_preview.png") as poster:
+        if poster.size != (1728, 2016):
+            raise ValueError("Recheck the print-panel bounds for this poster size.")
+        for name, box in {
+            "esta_wild_type": (57, 392, 829, 660),
+            "split_overlap": (66, 1821, 566, 1965),
+        }.items():
+            poster.crop(box).save(directory / f"{name}.png")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, default=PROJECT / "results" / "figures" / "readme")
+    parser.add_argument("--output-dir", type=Path, default=RESULTS / "figures" / "readme")
+    parser.add_argument("--data-dir", type=Path, default=SYMPOSIUM / "figure_data")
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "font.size": 11,
-        "text.color": INK,
-        "axes.labelcolor": INK,
-        "axes.edgecolor": MUTED,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.spines.left": False,
-        "xtick.color": INK,
-        "ytick.color": INK,
-    })
-    plot_main(args.output_dir)
-    plot_assays(args.output_dir)
-    plot_split(args.output_dir)
+    args.data_dir.mkdir(parents=True, exist_ok=True)
+    style()
+    learning_panel(args.output_dir)
+    paired_panel(args.output_dir, export_paired_fits(args.data_dir))
+    print_details(args.output_dir)
+    export_esta_predictions(args.data_dir)
 
 
 if __name__ == "__main__":
