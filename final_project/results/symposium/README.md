@@ -2,7 +2,9 @@
 
 Yu-Hsin Chen, Ziyi Huang, and Wenxin Zhang · COBB 2035 · Fall 2026
 
-[Supplementary analysis](COBB2035_Conference_Supplement.pdf)
+[Exhibited poster (36 × 42 in)](COBB2035_Symposium_Poster_36x42.pdf) · [Poster preview](COBB2035_Final_Poster_preview.png) · [Supplementary analysis](COBB2035_Conference_Supplement.pdf)
+
+The exhibited PDF features the S158Q and G135M prediction examples. The [earlier online symposium version](https://github.com/gwen-zh/cobb/blob/838b24d2596d3c7ecc2bb31f3cc674e1a4b731a8/final_project/results/symposium/COBB2035_Symposium_Poster_36x42.pdf) uses the S158/S172 structural illustration. The [earlier course-report poster (48 × 36 in)](../poster_48x36in.pdf) accompanies the original report.
 
 ## Analyses included with the poster
 
@@ -24,4 +26,4 @@ python final_project/results/symposium/analysis/analyze_fold_sensitivity.py
 python final_project/results/symposium/assets/analysis/refit_descriptors.py --project final_project
 ```
 
-The [earlier poster layout script](build_poster.py) rebuilds the draft from the included assets. It uses Python with ReportLab, pypdf, python-pptx, Pillow and lxml, and the macOS Avenir Next and Helvetica Neue fonts used for the print original. Run `python final_project/results/symposium/build_poster.py` to export into this directory. The [official CMU logo](https://brand.cmu.edu/visual-identity/carnegie-mellon-trademarks/university-logo) appears in the header.
+The [earlier poster layout script](build_poster.py) is preserved for reference. To rebuild that draft, use a separate checkout of the [archived layout revision](https://github.com/gwen-zh/cobb/tree/0a82f7ac7682b5188981d0ea1a0cd12833f49193/final_project/results/symposium). The script writes to the standard poster path in its checkout.
